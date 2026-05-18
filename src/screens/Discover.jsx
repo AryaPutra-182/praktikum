@@ -1,9 +1,12 @@
-import { StyleSheet, Text, View, ScrollView, FlatList } from "react-native";
+import { StyleSheet,Pressable ,Text, View, ScrollView, FlatList, Animated } from "react-native";
+import React, { useRef } from 'react';
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BlogList } from "../data/blogs";
 import ItemSmall from "../components/ItemSmall";
 import { Search } from "lucide-react-native";
 import { colors } from "../../assets/theme";
+import {useNavigation} from '@react-navigation/native';
+
 
 const data = [
   { id: 1, label: "React" },
@@ -12,6 +15,7 @@ const data = [
   { id: 4, label: "Setup PC" },
   { id: 5, label: "Car" },
 ];
+
 
 const ItemRecent = ({ item }) => {
   return (
@@ -24,7 +28,9 @@ const FlatListRecent = () => {
   const renderItem = ({ item }) => {
     return <ItemRecent item={item} />;
   };
+  
   return (
+    
     <FlatList
       data={data}
       keyExtractor={(item) => item.id}
@@ -38,27 +44,51 @@ const FlatListRecent = () => {
 };
 
 const Discover = () => {
+  const navigation = useNavigation();
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const recentY = React.useMemo(() => {
+    return Animated.diffClamp(scrollY, 0, 142).interpolate({
+      inputRange: [0, 142],
+      outputRange: [0, -142],
+      extrapolate: "clamp",
+    });
+  }, [scrollY]);
   const recentBlog = BlogList.slice(5);
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.container}>
         <View style={styles.header}>
+          <Pressable
+            onPress={() => navigation.navigate("SearchPage")}
+            style={{ flex: 1 }}
+          >
           <View style={styles.bar}>
             <Search size={18} color={colors.grey(0.5)} />
             <Text style={styles.placeholder}>Search</Text>
           </View>
+          </Pressable>
         </View>
-        <View>
-          <Text style={recent.text}>Recent Search</Text>
-          <FlatListRecent />
+        <Animated.View
+        style={[recent.container, {transform: [{translateY: recentY}]}]}>
+        <Text style={recent.text}>Recent Search</Text>
+        <FlatListRecent />
+      </Animated.View>
+
+        <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: true }
+        )}
+        scrollEventThrottle={16}
+        contentContainerStyle={{paddingTop: 142}}>
+        <View style={styles.listCard}>
+          {recentBlog.map((item, index) => (
+            <ItemSmall item={item} key={index} />
+          ))}
         </View>
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={styles.listCard}>
-            {recentBlog.map((item, index) => (
-              <ItemSmall item={item} key={index} />
-            ))}
-          </View>
-        </ScrollView>
+      </Animated.ScrollView>
+
       </View>
     </SafeAreaView>
   );
@@ -75,16 +105,21 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.white(),
   },
-  header: {
+ header: {
     paddingHorizontal: 24,
-    gap: 30,
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     height: 52,
-    elevation: 8,
     paddingTop: 8,
     paddingBottom: 4,
+    position: 'absolute',
+    top: 0,
+    zIndex: 1000,
+    right: 0,
+    left: 0,
+    backgroundColor: colors.white(),
   },
+
   bar: {
     flexDirection: "row",
     padding: 10,
@@ -103,6 +138,16 @@ const styles = StyleSheet.create({
 });
 
 const recent = StyleSheet.create({
+  container:{
+    position: 'absolute',
+    backgroundColor: colors.white(),
+    zIndex: 999,
+    top: 52,
+    left: 0,
+    right: 0,
+    elevation: 1000,
+  },
+
   button: {
     paddingHorizontal: 20,
     paddingVertical: 10,

@@ -1,7 +1,9 @@
-import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import React, { useRef } from 'react';
+import { StyleSheet, Text, View, TouchableWithoutFeedback, Animated, TouchableOpacity } from "react-native";
 import { ReceiptText, Clock, MessageCircle } from "lucide-react-native";
 import { Image } from "expo-image";
 import { colors } from "../../assets/theme";
+import {useNavigation} from '@react-navigation/native';
 
 const truncateTextByWords = (text, maxWords) => {
   if (!text) return "";
@@ -13,12 +15,30 @@ const truncateTextByWords = (text, maxWords) => {
 };
 
 const ItemBookmark = ({ item, onPress }) => {
+  const navigation = useNavigation();
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.98,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+    }).start();
+  };
+
   return (
-    <TouchableOpacity
-      style={styles.cardItem}
-      activeOpacity={0.9}
-      onPress={() => console.log("Card Pressed")}
+    <TouchableWithoutFeedback
+      onPress={() => navigation.navigate('BlogDetail', {blogId: item.id})}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
     >
+      <Animated.View style={[styles.cardItem, { transform: [{ scale: scaleAnim }] }]}>
       <View style={styles.imageWrapper}>
         <Image
           style={styles.cardImage}
@@ -70,7 +90,8 @@ const ItemBookmark = ({ item, onPress }) => {
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+      </Animated.View>
+    </TouchableWithoutFeedback>
   );
 };
 

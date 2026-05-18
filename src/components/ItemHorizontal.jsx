@@ -1,11 +1,35 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import React, { useRef } from 'react';
+import { View, Text, StyleSheet, TouchableWithoutFeedback, Animated, TouchableOpacity } from "react-native";
 import { colors } from "../../assets/theme";
 import { Image } from "expo-image";
 import { Bookmark } from "lucide-react-native";
+import {useNavigation} from '@react-navigation/native';
 
 const ItemHorizontal = ({ item, isBookmarked, onPress }) => {
+  const navigation = useNavigation();
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.98,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+    }).start();
+  };
+
   return (
-    <View style={styles.cardItem}>
+    <TouchableWithoutFeedback 
+      onPress={() => navigation.navigate('BlogDetail', {blogId: item.id})}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+    >
+      <Animated.View style={[styles.cardItem, { transform: [{ scale: scaleAnim }] }]}>
       <Image
         style={styles.cardImage}
         source={{ uri: item.image }}
@@ -34,7 +58,8 @@ const ItemHorizontal = ({ item, isBookmarked, onPress }) => {
           </View>
         </View>
       </View>
-    </View>
+      </Animated.View>
+    </TouchableWithoutFeedback>
   );
 };
 

@@ -9,9 +9,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Menu } from "lucide-react-native";
-import { colors } from "./assets/theme";
-import ListBlog from "./src/components/ListBlog";
-import { CategoryList } from "./src/data/categories";
+import { colors } from "../../assets/theme";
+import ListBlog from "../components/ListBlog";
+import { CategoryList } from "../data/categories";
 import { useFonts } from "expo-font";
 
 
@@ -59,7 +59,7 @@ export default function Home() {
       <StatusBar barStyle="dark-content" backgroundColor={colors.white()} />
       <View style={styles.header}>
         <Text style={styles.title}>WOCO.</Text>
-        <Menu color={colors.black()} variant="Linear" size={24} />
+        <Menu color={colors.black()} size={24} />
       </View>
       <View style={styles.listCategory}>
         <FlatListCategory />
